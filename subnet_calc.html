@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUBNET CALCULATOR</title>
+    <style>
+        /* === CSS VARIABLES === */
+        :root {
+            --bg-body: #0b0f19; --bg-card: #111827; --bg-input: #1f2937;
+            --border-color: #374151; --text-main: #e2e8f0; --text-muted: #9ca3af;
+            --text-res-val: #ffffff; --primary-color: #3b82f6; --primary-hover: #2563eb;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f1f5f9; --bg-card: #ffffff; --bg-input: #f8fafc;
+            --border-color: #cbd5e1; --text-main: #1e293b; --text-muted: #64748b;
+            --text-res-val: #0f172a; --primary-color: #2563eb; --primary-hover: #1d4ed8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body); color: var(--text-main);
+            padding: 30px; margin: 0; transition: 0.3s;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        
+        .top-nav { display: flex; justify-content: flex-end; margin-bottom: 20px; }
+        .btn-theme {
+            background-color: var(--bg-card); color: var(--text-main);
+            border: 1px solid var(--border-color); padding: 8px 16px;
+            border-radius: 20px; cursor: pointer; font-weight: bold;
+        }
+
+        .calc-box {
+            background-color: var(--bg-card); border: 1px solid var(--border-color);
+            padding: 25px; border-radius: 12px; margin-bottom: 25px;
+        }
+        h2, h3 { color: var(--primary-color); text-align: center; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; margin-top: 0; }
+        
+        .input-group { margin-top: 20px; display: flex; gap: 15px; }
+        .input-box { flex-grow: 1; }
+        .input-prefix { width: 120px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500; }
+        input {
+            width: 100%; padding: 12px; background-color: var(--bg-input); border: 1px solid var(--border-color);
+            color: var(--text-main); border-radius: 6px; font-size: 1rem; box-sizing: border-box;
+        }
+        input:focus { border-color: var(--primary-color); outline: none; }
+        
+        .btn-calc {
+            width: 100%; padding: 14px; background-color: var(--primary-color); color: #fff;
+            border: none; border-radius: 6px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 25px;
+        }
+        .btn-calc:hover { background-color: var(--primary-hover); }
+        
+        /* Box Hasil */
+        .result-box {
+            margin-top: 25px; background-color: var(--bg-input); padding: 15px;
+            border-radius: 6px; border-left: 4px solid var(--primary-color); display: none;
+        }
+        .result-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-color); }
+        .result-item:last-child { border-bottom: none; }
+        .label-res { color: var(--text-muted); }
+        .val-res { font-family: monospace; font-weight: bold; color: var(--text-res-val); }
+
+        /* Box History */
+        .history-box { background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; }
+        .history-header h3 { border: none; padding: 0; margin: 0; font-size: 1.25rem; }
+        .btn-clear { background-color: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+        .btn-clear:hover { background-color: #dc2626; }
+        
+        /* List History Klikabel */
+        .history-list { display: flex; flex-direction: column; gap: 8px; padding: 0; margin: 0; list-style: none; }
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background-color: var(--bg-input); border: 1px solid var(--border-color);
+            padding: 12px 15px; border-radius: 6px; cursor: pointer; transition: 0.2s;
+        }
+        .history-item:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+        .history-item .ip-info { font-weight: bold; color: var(--primary-color); font-family: monospace; }
+        .history-item .net-info { font-family: monospace; font-size: 0.85rem; color: var(--text-muted); }
+        .empty-text { text-align: center; color: var(--text-muted); font-style: italic; padding: 15px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="top-nav">
+            <button class="btn-theme" onclick="toggleTheme()" id="themeBtn">☀️ Light Mode</button>
+        </div>
+
+        <div class="calc-box">
+            <h2>🧮 Subnet Calculator</h2>
+            <div class="input-group">
+                <div class="input-box">
+                    <label>IP Address:</label>
+                    <input type="text" id="ipAddress" value="192.168.1.50" placeholder="192.168.1.1">
+                </div>
+                <div class="input-prefix">
+                    <label>slash (/):</label>
+                    <input type="number" id="cidr" value="26" min="8" max="30">
+                </div>
+            </div>
+            <button class="btn-calc" onclick="calculateSubnet()">HITUNG SUBNET</button>
+
+            <div class="result-box" id="resultBox">
+                <div class="result-item"><span class="label-res">Ip Network:</span><span class="val-res" id="resNetwork"></span></div>
+                <div class="result-item"><span class="label-res">Subnet Mask:</span><span class="val-res" id="resMask"></span></div>
+                <div class="result-item"><span class="label-res"> Ip pertama dan Ip terakhir:</span><span class="val-res" id="resRange"></span></div>
+                <div class="result-item"><span class="label-res">Ip Broadcast:</span><span class="val-res" id="resBroadcast"></span></div>
+                <div class="result-item"><span class="label-res">Total ip yang bisa di pakai ke Komputer:</span><span class="val-res" id="resHosts" style="color: #3b82f6;"></span></div>
+            </div>
+        </div>
+
+        <div class="history-box">
+            <div class="history-header">
+                <h3>📜 Riwayat Perhitungan (Klik untuk muat)</h3>
+                <button class="btn-clear" onclick="clearHistory()">Hapus Semua</button>
+            </div>
+            <ul id="historyList" class="history-list"></ul>
+            <div id="emptyHistoryText" class="empty-text">Belum ada riwayat perhitungan.</div>
+        </div>
+    </div>
+
+    <script>
+        let calculationHistory = JSON.parse(localStorage.getItem("subnet_history")) || [];
+
+        function intToIP(intVal) {
+            return [(intVal >>> 24) & 255, (intVal >>> 16) & 255, (intVal >>> 8) & 255, intVal & 255].join('.');
+        }
+
+        function calculateSubnet() {
+            const ipInput = document.getElementById("ipAddress").value.trim();
+            const cidr = parseInt(document.getElementById("cidr").value);
+            
+            const ipParts = ipInput.split('.').map(Number);
+            if (ipParts.length !== 4 || ipParts.some(n => isNaN(n) || n < 0 || n > 255)) {
+                alert("IP Address tidak valid!"); return;
+            }
+            if (cidr < 8 || cidr > 30) {
+                alert("Prefix harus antara 8 - 30!"); return;
+            }
+
+            const ipInt = ((ipParts[0] << 24) >>> 0) + ((ipParts[1] << 16) >>> 0) + ((ipParts[2] << 8) >>> 0) + ipParts[3];
+            const maskInt = (0xFFFFFFFF << (32 - cidr)) >>> 0;
+            const invertedMaskInt = (~maskInt) >>> 0;
+            const networkInt = (ipInt & maskInt) >>> 0;
+            const broadcastInt = (networkInt | invertedMaskInt) >>> 0;
+            const totalHosts = (broadcastInt - networkInt) - 1;
+
+            const netStr = intToIP(networkInt);
+            const maskStr = intToIP(maskInt);
+            const bcastStr = intToIP(broadcastInt);
+            const rangeStr = `${intToIP(networkInt + 1)} - ${intToIP(broadcastInt - 1)}`;
+
+            // Tampilkan ke UI
+            document.getElementById("resNetwork").innerText = netStr;
+            document.getElementById("resMask").innerText = maskStr;
+            document.getElementById("resBroadcast").innerText = bcastStr;
+            document.getElementById("resRange").innerText = rangeStr;
+            document.getElementById("resHosts").innerText = `${totalHosts.toLocaleString()} PC`; 
+            document.getElementById("resultBox").style.display = "block";
+
+            // SIMPAN KE HISTORY (Cek duplikasi agar tidak menumpuk item yang sama persis)
+            const isDuplicate = calculationHistory.some(item => item.ip === ipInput && item.cidr === cidr);
+            if (!isDuplicate) {
+                const historyItem = { ip: ipInput, cidr: cidr, network: netStr };
+                calculationHistory.unshift(historyItem);
+                if (calculationHistory.length > 5) calculationHistory.pop();
+                localStorage.setItem("subnet_history", JSON.stringify(calculationHistory));
+                renderHistory();
+            }
+        }
+
+        // Fungsi khusus untuk memuat kembali data riwayat saat di-klik
+        function loadHistoryItem(ip, cidr) {
+            document.getElementById("ipAddress").value = ip;
+            document.getElementById("cidr").value = cidr;
+            calculateSubnet();
+        }
+
+        function renderHistory() {
+            const hList = document.getElementById("historyList");
+            const emptyText = document.getElementById("emptyHistoryText");
+            hList.innerHTML = "";
+            
+            if (calculationHistory.length === 0) {
+                emptyText.style.display = "block";
+            } else {
+                emptyText.style.display = "none";
+                calculationHistory.forEach(item => {
+                    hList.innerHTML += `
+                        <li class="history-item" onclick="loadHistoryItem('${item.ip}', ${item.cidr})">
+                            <span class="ip-info">${item.ip} /${item.cidr}</span>
+                            <span class="net-info">Net ID: ${item.network} ➜</span>
+                        </li>
+                    `;
+                });
+            }
+        }
+
+        function clearHistory() {
+            if (confirm("Yakin mau hapus semua history?")) {
+                calculationHistory = []; localStorage.removeItem("subnet_history"); renderHistory();
+            }
+        }
+
+        function toggleTheme() {
+            const cur = document.documentElement.getAttribute("data-theme");
+            const nxt = cur === "light" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", nxt);
+            localStorage.setItem("user_theme", nxt);
+            document.getElementById("themeBtn").innerHTML = nxt === "light" ? "🌙 Dark Mode" : "☀️ Light Mode";
+        }
+
+        const savedTheme = localStorage.getItem("user_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", savedTheme);
+        document.getElementById("themeBtn").innerHTML = savedTheme === "light" ? "🌙 Dark Mode" : "☀️ Light Mode";
+        renderHistory();
+    </script>
+</body>
+</html>

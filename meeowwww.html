@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cute Code Lab - Pinky Edition</title>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 24px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.05);
+            text-align: center;
+            width: 380px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            border: 4px solid #f8fafc;
+        }
+
+        .title {
+            color: #334155;
+            font-size: 1.8rem;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+
+        .sub-title {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+
+        .animation-container {
+            width: 100%;
+            height: 220px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 20px;
+            background: #fafbfc;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .speech-bubble {
+            position: absolute;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #64748b;
+            top: 25px;
+            right: 45px;
+            opacity: 0;
+            transform: scale(0);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .cat-wrapper {
+            position: absolute;
+            bottom: 25px;
+            transform-origin: bottom center;
+        }
+
+        .cat-img {
+            height: 110px;
+            display: block;
+            transform-origin: bottom center;
+        }
+
+        #pink-cat {
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .heart-icon {
+            position: absolute;
+            font-size: 45px;
+            top: 45px;
+            left: 45%;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        #play-btn {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            padding: 12px 28px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #64748b;
+            font-size: 0.95rem;
+            font-family: inherit;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease;
+        }
+
+        #play-btn:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+            color: #334155;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="title">YOU AREE SOO CUTEEE!!!</div>
+        <div class="sub-title">WOPYUUUUUUU><</div>
+        
+        <div class="animation-container">
+            <div class="speech-bubble" id="bubble">MEOWWWWW? 💭</div>
+
+            <div class="heart-icon" id="heart">💖</div>
+
+            <div class="cat-wrapper" id="cat-group">
+                <img id="black-cat" class="cat-img" src="https://api.iconify.design/fluent-emoji:black-cat.svg" alt="Black Cat">
+                
+                <img id="pink-cat" class="cat-img" src="https://api.iconify.design/fluent-emoji:cat-face.svg" style="filter: sepia(1) hue-rotate(280deg) saturate(3.5) brightness(1.15);" alt="Pink Cat">
+            </div>
+        </div>
+
+        <button id="play-btn">🐾 Play Again</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <script>
+        const tl = gsap.timeline({ paused: true });
+
+        tl.onStart = () => {
+            gsap.set("#pink-cat", { opacity: 0, scale: 0 });
+            gsap.set("#black-cat", { opacity: 1, scale: 1 });
+            gsap.set("#cat-group", { x: 0, y: 0, scaleX: 1, scaleY: 1, rotation: 0 });
+            gsap.set("#heart", { opacity: 0, scale: 0, y: 0 });
+            gsap.set("#bubble", { opacity: 0, scale: 0 });
+        };
+
+        tl.to("#bubble", { duration: 0.3, opacity: 1, scale: 1, ease: "back.out(1.7)" }, "+=0.2")
+          .to("#bubble", { duration: 0.2, opacity: 0, scale: 0, ease: "power1.in" }, "+=0.6")
+          .to("#cat-group", { duration: 0.18, scaleY: 0.65, scaleX: 1.25, ease: "power1.inOut" })
+          .to("#cat-group", { 
+                duration: 0.25, y: -90, x: -15, scaleY: 1.35, scaleX: 0.75, rotation: -12, ease: "power2.out" 
+          })
+          .to("#black-cat", { duration: 0.04, opacity: 0 }, "-=0.04")
+          .to("#pink-cat", { duration: 0.04, opacity: 1, scale: 1 }, "-=0.04")
+          .to("#cat-group", { 
+                duration: 0.3, y: 0, x: 10, scaleY: 0.75, scaleX: 1.2, rotation: 8, ease: "bounce.out" 
+          })
+          .to("#cat-group", { duration: 0.2, scaleY: 1, scaleX: 1, rotation: 0, ease: "power1.out" })
+          .to("#heart", { duration: 0.5, opacity: 1, scale: 1, y: -25, ease: "elastic.out(1, 0.4)" }, "-=0.05")
+          .to("#play-btn", { duration: 0.3, opacity: 1, pointerEvents: "auto" });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            tl.play();
+        });
+
+        document.getElementById("play-btn").addEventListener("click", () => {
+            gsap.to("#play-btn", { duration: 0.1, opacity: 0, pointerEvents: "none" });
+            tl.restart();
+        });
+    </script>
+</body>
+</html>

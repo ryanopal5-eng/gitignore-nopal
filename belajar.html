@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tantangan Profile Card</title>
+    <style>
+        /* Reset & Base Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a2e; /* Warna latar belakang gelap */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Wadah Utama Kartu */
+        .card {
+            background-color: #16213e;
+            width: 350px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            color: #fff;
+            border: 1px solid #0f3460;
+        }
+
+        /* Foto Profil Lingkaran */
+        .profile-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .name {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .job {
+            font-size: 14px;
+            color: #358511;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .bio {
+            font-size: 15px;
+            color: #b5b5c3;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* Tombol Aksi */
+        .btn {
+            display: inline-block;
+            background-color: #ffffff;
+            color: rgb(0, 0, 0);
+            padding: 10px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        /* Efek Hover (Saat Kursor di Atas Tombol) */
+        .btn:hover {
+            background-color: #02fa0f;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- Kamu bisa ganti URL gambar ini dengan foto apa saja -->
+        <img src="https://www.thejakartapost.com/indonesia/2024/04/22/jokowis-approval-rating-hits-new-high-indikator" alt="Foto Profil" class="profile-img">
+        
+        <div class="name">mas pall</div>
+        <div class="job">Web Developer / Sysadmin</div>
+        
+        <p class="bio">
+            Lagi nyoba nembus batas kodingan HTML & CSS. Suka ngoprek sistem Linux dan bikin layout web yang presisi.
+        </p>
+        
+        <a href="#" class="btn">Hubungi Saya</a>
+    </div>
+
+</body>
+</html>

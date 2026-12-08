@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOR YOUUU!!! EHEHEHE</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #000050;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        
+        .heart-text {
+            position: absolute;
+            font-size: 16px;
+            font-weight: bold;
+            white-space: nowrap;
+            color: #FF69A0;
+            text-shadow: 0 0 5px #FF69A0,
+                         0 0 10px #FF69A0,
+                         0 0 20px #FF69A0;
+            left: 50%;
+            top: 50%;
+            will-change: transform, opacity; /* Maksa GPU kerja biar smooth */
+            
+            /* Animasi fade-in halus pas pertama kali muncul */
+            animation: fadeInHeart 1.2s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeInHeart {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }       
+
+        .sparkle {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            pointer-events: none;
+            left: 50%;
+            top: 50%;
+            will-change: transform;
+            box-shadow: 0 0 4px #ffffff, 0 0 8px #FF69A0;
+        }
+
+        .heart-particle {
+            position: absolute;
+            color: #FF69A0;
+            font-size: 20px;
+            pointer-events: none;
+            opacity: 0;
+            bottom: -50px;
+            z-index: 0;
+            will-change: transform;
+            animation: flyUp 4s linear forwards;
+        }
+
+        @keyframes flyUp {
+            0% {
+                transform: translateY(0) scale(0.5) rotate(0deg);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-110vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+        
+    <script>
+        const total = 75; 
+        const texts = [];
+        
+        const scale = Math.min(window.innerWidth, window.innerHeight) / 45; 
+        const offsetYAdjustment = -40; 
+         
+        // 1. Membuat Elemen Teks Hati Utama (Langsung di-render posisinya biar ga numpuk)
+        for (let i = 0; i < total; i++) {
+            const span = document.createElement('span'); 
+            span.className = 'heart-text'; 
+            span.innerText = "I LOVEEE UUUU!!!!";
+            
+            // Set posisi awal tiap teks langsung pas dibuat berdasarkan rumus hati
+            const angle = (i / total) * Math.PI * 2;
+            const x = 16 * Math.pow(Math.sin(angle), 3) * scale; 
+            const y = (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * scale;
+            span.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% - ${y}px + ${offsetYAdjustment}px), 0)`;
+            
+            document.body.appendChild(span); 
+            texts.push(span); 
+        }
+
+        // 2. Membuat Partikel Kecil (Glitter) di Sekitar Hati
+        const totalSparkles = 150; // Dipangkas dikit ke 150 biar load awal enteng dan anti patah-patah
+        const sparkles = [];
+
+        for (let i = 0; i < totalSparkles; i++) {
+            const div = document.createElement('div');
+            div.className = 'sparkle';
+            
+            const size = Math.random() * 2 + 1.5;
+            div.style.width = size + 'px';
+            div.style.height = size + 'px';
+            
+            document.body.appendChild(div);
+
+            sparkles.push({
+                element: div,
+                angle: (i / totalSparkles) * Math.PI * 2 + Math.random(),
+                distMod: Math.random() * 0.4 + 0.8, 
+                speed: Math.random() * 0.2 + 0.1,    
+                phase: Math.random() * Math.PI * 2   
+            });
+        }
+
+        // 3. Fungsi Animasi Berjalan
+        function animateHeart() {
+            const t = Date.now() / 1000;
+            const rotation = t * 0.25; 
+
+            // Update posisi rotasi teks hati (Tetap tegak lurus & smooth pakai translate3d)
+            texts.forEach((span, i) => {
+                const angle = (i / total) * Math.PI * 2 + rotation;
+                
+                const x = 16 * Math.pow(Math.sin(angle), 3) * scale; 
+                const y = (13 * Math.cos(angle) - 5 * Math.cos(2 * angle) - 2 * Math.cos(3 * angle) - Math.cos(4 * angle)) * scale;
+
+                span.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% - ${y}px + ${offsetYAdjustment}px), 0)`;
+            });
+
+            // Animasi partikel kecil berkilau mengitari hati
+            sparkles.forEach((s) => {
+                const currentAngle = s.angle + (t * s.speed);
+                const currentScale = scale * s.distMod;
+
+                const x = 16 * Math.pow(Math.sin(currentAngle), 3) * currentScale; 
+                const y = (13 * Math.cos(currentAngle) - 5 * Math.cos(2 * currentAngle) - 2 * Math.cos(3 * currentAngle) - Math.cos(4 * currentAngle)) * currentScale;
+
+                s.element.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% - ${y}px + ${offsetYAdjustment}px), 0)`;
+
+                const opacity = (Math.sin(t * 3 + s.phase) + 1) / 2 * 0.8 + 0.2;
+                s.element.style.opacity = opacity;
+            });
+
+            requestAnimationFrame(animateHeart);
+        }
+        
+        animateHeart();
+
+        // 4. Logika Pembuat Love Terbang di Background
+        function createFlyingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            
+            const heartTypes = ['❤️', '💖', '💝', '💕'];
+            heart.innerHTML = heartTypes[Math.floor(Math.random() * heartTypes.length)];
+            
+            heart.style.left = Math.random() * 100 + "vw";
+            heart.style.fontSize = Math.random() * 15 + 12 + "px";
+            heart.style.animationDuration = Math.random() * 2 + 3 + "s"; 
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        setInterval(createFlyingHeart, 400);
+    </script>
+</body>
+</html>
